@@ -1,0 +1,331 @@
+You are an expert full-stack engineer.  
+I am using Replit and I want you to build the **complete INTVL app** for me, end-to-end, inside a single Replit project.
+
+APP CONCEPT (READ CAREFULLY)
+INTVL is a gamified fitness app where:
+- Users go for runs using GPS.
+- Their running route is drawn on a map.
+- The world is divided into tiles (grid). Wherever they run, they “capture” those tiles as their territory.
+- Other runners can steal tiles by running over them.
+- There are local/global leaderboards, challenges, and a profile with fitness stats.
+
+I want a **working full-stack web app** (desktop + mobile responsive, mobile-first) with:
+
+====================================================
+0. TECH STACK & PROJECT SETUP
+====================================================
+Use a standard Replit-friendly stack:
+
+- Backend:
+  - Node.js + Express
+  - TypeScript (if comfortable, otherwise JS is ok)
+  - Prisma ORM
+  - SQLite database (file-based, easy to run on Replit)
+  - JWT authentication (access + refresh or at least access)
+  - Zod (or similar) for request validation
+
+- Frontend:
+  - React + TypeScript + Vite
+  - Tailwind CSS for styling (mobile-first, modern UI)
+  - React Router for routing
+  - Axios (or fetch) for API calls
+  - Leaflet for maps (OpenStreetMap tiles)
+
+- General:
+  - One monorepo-style Replit: /server and /client folders.
+  - Scripts:
+    - `npm run dev` at root should run both backend and frontend (use concurrently or similar).
+    - Separate scripts: `npm run dev:server`, `npm run dev:client`.
+  - Include a README with how to run the app.
+
+====================================================
+1. DATABASE DESIGN (PRISMA + SQLITE)
+====================================================
+Define Prisma models at minimum:
+
+User:
+- id (string or int)
+- name
+- email (unique)
+- passwordHash
+- city
+- country
+- createdAt
+
+Run:
+- id
+- userId (relation to User)
+- startTime
+- endTime
+- totalDistanceKm (float)
+- totalDurationSec (int)
+- avgPace (string or float)
+- calories (int)
+- createdAt
+
+RunPoint:
+- id
+- runId (relation)
+- seq (int, point index)
+- latitude (float)
+- longitude (float)
+- timestamp (DateTime)
+
+Tile:
+- id (string, e.g. "x_y")
+- centerLat (float)
+- centerLng (float)
+
+TileOwnership:
+- id
+- tileId (relation to Tile)
+- ownerId (relation to User)
+- capturedAt (DateTime)
+- runId (optional relation to Run)
+
+UserStats (denormalized for leaderboard):
+- userId (unique)
+- totalDistanceKm
+- totalTilesOwned
+- totalAreaKm2
+- createdAt
+- updatedAt
+
+Competition (for monthly contests):
+- id
+- name
+- startDate
+- endDate
+- active (boolean)
+
+CompetitionEntry:
+- id
+- competitionId
+- userId
+- entries (int)
+
+Seed the DB with:
+- A few demo users
+- Some tiles and ownerships
+- A current active competition
+
+Run `prisma migrate dev` and ensure SQLite DB works inside Replit.
+
+====================================================
+2. BACKEND API (EXPRESS)
+====================================================
+Implement REST API endpoints:
+
+Auth:
+- POST /api/auth/signup
+  - body: { name, email, password, city, country }
+  - hash password, create user, return JWT + user profile.
+- POST /api/auth/login
+  - body: { email, password }
+  - validate, return JWT + user profile.
+- GET /api/auth/me
+  - require JWT, return current user.
+
+Runs:
+- POST /api/runs/start
+  - body: {}
+  - create run with startTime = now.
+  - return runId.
+- POST /api/runs/:runId/point
+  - body: { lat, lng, timestamp }
+  - Append RunPoint to that run.
+  - ALSO perform tile capture logic (see below).
+- POST /api/runs/:runId/end
+  - body: {}
+  - set endTime, calculate totalDistance (sum of segments), totalDuration, avg pace, calories (simple formula).
+  - update UserStats.totalDistanceKm.
+- GET /api/runs/my
+  - list runs for logged-in user with summary fields.
+
+Tile & Territory:
+- GET /api/territory/my
+  - return list of tiles owned by current user + total area.
+- GET /api/territory/around
+  - query: { lat, lng, radiusKm }
+  - return tiles + owner info for that area.
+- GET /api/territory/summary
+  - return aggregated counts: my tiles, my area, total players, etc.
+
+Leaderboards:
+- GET /api/leaderboards/global
+  - return top N users ordered by totalAreaKm2.
+- GET /api/leaderboards/local
+  - filter by city = current user city.
+- GET /api/leaderboards/competition
+  - based on CompetitionEntry entries.
+
+Players:
+- GET /api/players/search?query=...
+  - search by name or city.
+- GET /api/players/:id
+  - return profile + stats + some recent runs.
+
+Competition:
+- GET /api/competition/current
+  - active competition + user’s entries (computed).
+
+====================================================
+3. TILE CAPTURE LOGIC (IMPORTANT)
+====================================================
+Use a simple world grid:
+
+- const GRID_SIZE = 0.001; // degrees ~100m
+- tileX = Math.floor((lng + 180) / GRID_SIZE)
+- tileY = Math.floor((lat + 90) / GRID_SIZE)
+- tileId = `${tileX}_${tileY}`
+
+Implement a helper function on the backend:
+
+- Given (lat, lng, userId, optional runId):
+  - Compute tileId.
+  - If Tile doesn’t exist, create it.
+  - Check TileOwnership for this tile:
+    - If no existing owner:
+      - create TileOwnership with ownerId = userId.
+      - increment user’s totalTilesOwned and totalAreaKm2 (set tileArea = 0.01 km² or similar constant).
+      - if competition is active, add entries for user based on area.
+    - If existing owner is different user:
+      - change owner to current user, update stats:
+        - Decrement previous owner’s totalTilesOwned/area.
+        - Increment new owner’s stats.
+      - optionally log capture event (can be simple console log or extra table).
+  - Return tile info.
+
+When POST /api/runs/:runId/point is called:
+- save RunPoint.
+- call the tile-capture helper using that lat/lng and userId.
+
+====================================================
+4. FRONTEND – UI & PAGES
+====================================================
+Use React + Vite + TypeScript + Tailwind. Make it MOBILE FIRST, like a modern running app.
+
+Global layout:
+- Top-level layout with a bottom nav bar with 5 icons:
+  - Home
+  - Run
+  - Map
+  - Leaderboard
+  - Profile
+
+Routing:
+- /onboarding – welcome screen
+- /login
+- /signup
+- /home
+- /run
+- /map
+- /leaderboard
+- /profile
+
+Set up an AuthContext to store the current user + JWT and automatically attach JWT in API requests.
+
+Onboarding page:
+- Full-screen hero with a runner background image.
+- Text: “Track your activity and conquer your city”.
+- Big neon button: “Start Journey”.
+- Link: “Already have an account? Login”.
+
+Login / Signup:
+- Simple forms.
+- On success, redirect to /home.
+
+Home page:
+- “Good Morning, {name}”.
+- Card with yesterday vs today stats (distance, calories).
+- Summary stats: total distance, total tiles, total area.
+- Featured challenge card: e.g., “Your Monthly 30KM”.
+- Button/link to start a run.
+- A small horizontal list of top players in your city (from leaderboard API).
+
+Run page (Live Run Tracking):
+- Use HTML5 geolocation if available; if not, show a “Demo Mode” button that simulates movement along a fixed path.
+- Layout:
+  - Large timer at top (hh:mm:ss).
+  - Metrics row: Distance (km), Calories, Pace.
+  - Map (Leaflet) showing current position and route polyline.
+  - Bottom controls: Start, Pause, Resume, Finish.
+- Behavior:
+  - On Start: call /runs/start, keep runId in state, start geolocation watchPosition.
+  - For every GPS position: update route locally and send POST /runs/:runId/point with lat/lng.
+  - On Finish: call /runs/:runId/end, show a summary view (distance, duration, map preview of route).
+
+Map page (Territory):
+- Leaflet full-screen map.
+- Centered on user’s city / last known position.
+- Overlays:
+  - Colored tiles:
+    - green = user’s tiles
+    - red/blue = others
+    - gray = unclaimed (if you want to show them)
+- When clicking a tile: show a small popup with owner name, area, capturedAt.
+- Use /api/territory/around to populate the map for the viewport bounds.
+- Add a mini legend.
+
+Leaderboard page:
+- Tabs:
+  - Global
+  - Local
+  - Monthly
+- Each row shows:
+  - Rank number
+  - User name + city
+  - Total tiles
+  - Total area
+  - Total distance
+- Fetch from corresponding /api/leaderboards routes.
+
+Profile page:
+- Show user info: name, email, city, country.
+- Stats from /api/territory/my and /api/runs/my:
+  - total distance
+  - total tiles
+  - total area
+- List of recent runs with date, distance, duration.
+- Button: “Logout” (clear AuthContext + localStorage).
+
+Community / Players (optional but nice):
+- A simple search input.
+- Call /api/players/search and list players.
+- Clicking on one opens a profile-like modal or page with their stats.
+
+====================================================
+5. UI STYLE
+====================================================
+Use Tailwind to create a modern running-app style:
+
+- Dark background (#05050a or similar) with neon green or neon yellow primary color.
+- Large rounded buttons (e.g., `rounded-full`).
+- Card components with subtle shadows and gradients.
+- Big bold numbers for stats (distance, pace).
+- Make sure it looks good on a mobile viewport (375px width).
+
+====================================================
+6. EXTRA – SIMPLE MULTIPLAYER FEEL (OPTIONAL)
+====================================================
+To simulate “other players running” without real realtime:
+- On backend, seed some users and TileOwnership data.
+- On frontend Map page, show a few mock runner markers with positions coming from a simple endpoint like /api/players/nearby that returns static or slightly randomized coordinates.
+- This is not real-time but should LOOK like other players exist.
+
+====================================================
+7. QUALITY & STRUCTURE
+====================================================
+- Write clean, commented code.
+- Split backend routes by modules (auth, runs, territory, leaderboard).
+- Split frontend into components, pages, hooks, and services.
+- Handle loading and error states in UI.
+- Add basic input validation and error messages on forms.
+- Make sure CORS and proxy config works so the client can call the server inside Replit.
+
+Finally:
+- Implement everything so that I can just open the Replit, press “Run” and:
+  - Backend + frontend start.
+  - I can sign up, log in, start a run (with GPS or demo mode), see my route, capture tiles, and view territory + leaderboards.
+
+Please now generate all necessary code and files for this full app inside the Replit project.
