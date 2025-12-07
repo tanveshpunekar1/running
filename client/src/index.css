@@ -1,62 +1,93 @@
+@import "leaflet/dist/leaflet.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+.leaflet-container {
+  background: hsl(var(--background));
+}
+
+.leaflet-popup-content-wrapper {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.leaflet-popup-tip {
+  background: hsl(var(--card));
+}
+
+.leaflet-control-attribution {
+  background: hsl(var(--background) / 0.8) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  font-size: 10px !important;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* INTVL Dark Fitness Theme - Light mode kept for compatibility but app uses dark */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 100%;
-  --foreground: 0 0% 9%;
-  --border: 0 0% 91%;
-  --card: 0 0% 98%;
-  --card-foreground: 0 0% 9%;
-  --card-border: 0 0% 95%;
-  --sidebar: 0 0% 96%;
-  --sidebar-foreground: 0 0% 9%;
-  --sidebar-border: 0 0% 93%;
-  --sidebar-primary: 142 76% 36%;
-  --sidebar-primary-foreground: 144 61% 98%;
-  --sidebar-accent: 0 0% 92%;
-  --sidebar-accent-foreground: 0 0% 9%;
-  --sidebar-ring: 142 76% 36%;
-  --popover: 0 0% 94%;
-  --popover-foreground: 0 0% 9%;
-  --popover-border: 0 0% 91%;
-  --primary: 142 76% 36%;
-  --primary-foreground: 144 61% 98%;
-  --secondary: 0 0% 90%;
-  --secondary-foreground: 0 0% 9%;
-  --muted: 0 0% 92%;
-  --muted-foreground: 0 0% 45%;
-  --accent: 142 18% 88%;
-  --accent-foreground: 142 18% 15%;
-  --destructive: 0 84% 42%;
+  --background: 80 5% 4%;
+  --foreground: 0 0% 98%;
+  --border: 80 3% 14%;
+  --card: 80 5% 7%;
+  --card-foreground: 0 0% 98%;
+  --card-border: 80 3% 12%;
+  --sidebar: 80 5% 6%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-border: 80 3% 12%;
+  --sidebar-primary: 142 76% 45%;
+  --sidebar-primary-foreground: 0 0% 2%;
+  --sidebar-accent: 80 3% 12%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-ring: 142 76% 45%;
+  --popover: 80 5% 8%;
+  --popover-foreground: 0 0% 98%;
+  --popover-border: 80 3% 14%;
+  --primary: 142 76% 45%;
+  --primary-foreground: 0 0% 2%;
+  --secondary: 80 3% 14%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 80 3% 12%;
+  --muted-foreground: 0 0% 60%;
+  --accent: 142 20% 16%;
+  --accent-foreground: 142 76% 85%;
+  --destructive: 0 84% 50%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 75%;
-  --ring: 142 76% 36%;
-  --chart-1: 142 76% 36%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 49%;
-  --chart-5: 27 87% 50%;
-  --font-sans: Open Sans, sans-serif;
+  --input: 80 3% 20%;
+  --ring: 142 76% 45%;
+  --chart-1: 142 76% 45%;
+  --chart-2: 173 58% 50%;
+  --chart-3: 197 60% 45%;
+  --chart-4: 43 90% 55%;
+  --chart-5: 0 70% 55%;
+  --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-mono: JetBrains Mono, monospace;
   --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-2xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.3);
+  --shadow-xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.3);
+  --shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.3), 0px 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.3), 0px 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow-md: 0px 4px 8px 0px hsl(0 0% 0% / 0.3), 0px 2px 4px -1px hsl(0 0% 0% / 0.2);
+  --shadow-lg: 0px 8px 16px 0px hsl(0 0% 0% / 0.3), 0px 4px 6px -1px hsl(0 0% 0% / 0.2);
+  --shadow-xl: 0px 16px 32px 0px hsl(0 0% 0% / 0.3), 0px 8px 10px -1px hsl(0 0% 0% / 0.2);
+  --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.4);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+  --neon-glow: 0 0 20px hsl(142 76% 45% / 0.4);
+  --territory-mine: 142 76% 45%;
+  --territory-other: 0 70% 55%;
+  --territory-unclaimed: 80 3% 20%;
 
 /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -93,48 +124,52 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 4%;
+  --background: 80 5% 4%;
   --foreground: 0 0% 98%;
-  --border: 0 0% 12%;
-  --card: 0 0% 6%;
+  --border: 80 3% 14%;
+  --card: 80 5% 7%;
   --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 9%;
-  --sidebar: 0 0% 8%;
+  --card-border: 80 3% 12%;
+  --sidebar: 80 5% 6%;
   --sidebar-foreground: 0 0% 98%;
-  --sidebar-border: 0 0% 11%;
-  --sidebar-primary: 142 76% 36%;
-  --sidebar-primary-foreground: 144 61% 98%;
-  --sidebar-accent: 0 0% 11%;
+  --sidebar-border: 80 3% 12%;
+  --sidebar-primary: 142 76% 45%;
+  --sidebar-primary-foreground: 0 0% 2%;
+  --sidebar-accent: 80 3% 12%;
   --sidebar-accent-foreground: 0 0% 98%;
-  --sidebar-ring: 142 76% 36%;
-  --popover: 0 0% 10%;
+  --sidebar-ring: 142 76% 45%;
+  --popover: 80 5% 8%;
   --popover-foreground: 0 0% 98%;
-  --popover-border: 0 0% 13%;
-  --primary: 142 76% 36%;
-  --primary-foreground: 144 61% 98%;
-  --secondary: 0 0% 14%;
+  --popover-border: 80 3% 14%;
+  --primary: 142 76% 45%;
+  --primary-foreground: 0 0% 2%;
+  --secondary: 80 3% 14%;
   --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 64%;
-  --accent: 142 15% 14%;
-  --accent-foreground: 142 15% 92%;
-  --destructive: 0 84% 42%;
+  --muted: 80 3% 12%;
+  --muted-foreground: 0 0% 60%;
+  --accent: 142 20% 16%;
+  --accent-foreground: 142 76% 85%;
+  --destructive: 0 84% 50%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 28%;
-  --ring: 142 76% 36%;
-  --chart-1: 142 70% 68%;
-  --chart-2: 173 58% 64%;
-  --chart-3: 197 37% 55%;
-  --chart-4: 43 74% 65%;
-  --chart-5: 27 87% 67%;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --input: 80 3% 20%;
+  --ring: 142 76% 45%;
+  --chart-1: 142 76% 45%;
+  --chart-2: 173 58% 50%;
+  --chart-3: 197 60% 45%;
+  --chart-4: 43 90% 55%;
+  --chart-5: 0 70% 55%;
+  --shadow-2xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.3);
+  --shadow-xs: 0px 2px 4px 0px hsl(0 0% 0% / 0.3);
+  --shadow-sm: 0px 2px 4px 0px hsl(0 0% 0% / 0.3), 0px 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.3), 0px 1px 2px -1px hsl(0 0% 0% / 0.2);
+  --shadow-md: 0px 4px 8px 0px hsl(0 0% 0% / 0.3), 0px 2px 4px -1px hsl(0 0% 0% / 0.2);
+  --shadow-lg: 0px 8px 16px 0px hsl(0 0% 0% / 0.3), 0px 4px 6px -1px hsl(0 0% 0% / 0.2);
+  --shadow-xl: 0px 16px 32px 0px hsl(0 0% 0% / 0.3), 0px 8px 10px -1px hsl(0 0% 0% / 0.2);
+  --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.4);
+  --neon-glow: 0 0 20px hsl(142 76% 45% / 0.4);
+  --territory-mine: 142 76% 45%;
+  --territory-other: 0 70% 55%;
+  --territory-unclaimed: 80 3% 20%;
 
 /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
